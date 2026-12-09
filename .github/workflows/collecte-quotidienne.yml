@@ -1,0 +1,33 @@
+name: Collecte IATI quotidienne
+
+on:
+  schedule:
+    - cron: "30 6 * * *"   # 06h30 UTC = 07h30 Porto-Novo
+  workflow_dispatch:
+
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        country: [BJ, TG, SN, CI, BF]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les dépendances
+        run: pip install -r backend/requirements.txt
+
+      - name: Collecte IATI - ${{ matrix.country }}
+        working-directory: backend
+        env:
+          AOCO_DATABASE_URL: ${{ secrets.AOCO_DATABASE_URL }}
+          AOCO_VIEWER_TOKENS: ${{ secrets.AOCO_VIEWER_TOKENS }}
+          AOCO_EDITOR_TOKENS: ${{ secrets.AOCO_EDITOR_TOKENS }}
+          AOCO_ADMIN_TOKENS: ${{ secrets.AOCO_ADMIN_TOKENS }}
+        run: |
+          export DATABASE_URL="$AOCO_DATABASE_URL"
+          python -m app.collectors.iati_collector --country ${{ matrix.country }}
