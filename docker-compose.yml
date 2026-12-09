@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: aoco
+      POSTGRES_PASSWORD: aoco
+      POSTGRES_DB: aoco
+    ports:
+      - "5432:5432"
+    volumes:
+      - aoco_pgdata:/var/lib/postgresql/data
+
+  api:
+    build: ./backend
+    volumes:
+      - ./data:/data:ro
+    environment:
+      DATABASE_URL: postgresql+psycopg://aoco:aoco@db:5432/aoco
+      AOCO_ADMIN_TOKENS: ${AOCO_ADMIN_TOKENS:-changez-moi-admin}
+      AOCO_EDITOR_TOKENS: ${AOCO_EDITOR_TOKENS:-changez-moi-editeur}
+      AOCO_VIEWER_TOKENS: ${AOCO_VIEWER_TOKENS:-changez-moi-lecteur}
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+volumes:
+  aoco_pgdata:
