@@ -1,6 +1,9 @@
 // Client API AOCO : appels vers le backend FastAPI.
-// Variable d'environnement Next.js : NEXT_PUBLIC_AOCO_API_URL
-const API = process.env.NEXT_PUBLIC_AOCO_API_URL || "http://localhost:8000/api";
+const rawApi =
+  (import.meta as any).env?.VITE_API_URL ||
+  "https://aoco-platform-production.up.railway.app";
+const cleanApi = rawApi.replace(/\/$/, "");
+const API = cleanApi.endsWith("/api") ? cleanApi : `${cleanApi}/api`;
 
 export interface AocoEvent {
   id: string;
