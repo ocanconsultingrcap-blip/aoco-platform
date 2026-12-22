@@ -1,0 +1,15 @@
+name: Import initial
+on: workflow_dispatch
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r backend/requirements.txt
+      - working-directory: backend
+        env:
+          DATABASE_URL: ${{ secrets.AOCO_DATABASE_URL }}
+        run: python -m app.collectors.import_initial_json aoco-evenements.json
